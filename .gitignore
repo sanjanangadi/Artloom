@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.production
+server/.env
+client/.env
+
+# Production builds
+client/dist/
+dist/
+build/
+
+# Uploaded runtime files
+server/uploads/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+.netlify/

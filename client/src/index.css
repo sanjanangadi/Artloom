@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Lato', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ivory text-forest;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-terracotta text-white px-6 py-3 rounded-full font-semibold hover:bg-terracotta-dark transition-all duration-200 shadow-md hover:shadow-lg;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-terracotta text-terracotta px-6 py-3 rounded-full font-semibold hover:bg-terracotta hover:text-white transition-all duration-200;
+  }
+
+  .btn-forest {
+    @apply bg-forest text-white px-6 py-3 rounded-full font-semibold hover:bg-forest-dark transition-all duration-200 shadow-md;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 border border-beige-dark rounded-xl focus:outline-none focus:ring-2 focus:ring-terracotta bg-white text-forest placeholder-gray-400;
+  }
+
+  .section-title {
+    @apply text-3xl md:text-4xl font-display font-bold text-forest mb-2;
+  }
+
+  .section-subtitle {
+    @apply text-gray-500 text-lg mb-10;
+  }
+
+  .badge {
+    @apply text-xs font-semibold px-3 py-1 rounded-full;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #FDFAF5; }
+::-webkit-scrollbar-thumb { background: #C85A32; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #A04520; }
+
+/* Craft pattern background for hero */
+.hero-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C85A32' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
