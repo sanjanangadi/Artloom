@@ -1,12 +1,24 @@
 const express = require('express');
 const router = express.Router();
-const { register, login, getMe, updateProfile, changePassword } = require('../controllers/authController');
-const { verifyToken } = require('../middleware/auth');
+const {
+  sendMobileOtp,
+  verifyMobileOtp,
+  verifyLoggedInPhoneOtp,
+  register,
+  login,
+  getMe,
+  updateProfile,
+  changePassword,
+} = require('../controllers/authController');
+const { requireAuth } = require('../middleware/auth');
 
+router.post('/send-otp', sendMobileOtp);
+router.post('/verify-otp', verifyMobileOtp);
+router.post('/verify-phone-otp', requireAuth, verifyLoggedInPhoneOtp);
 router.post('/register', register);
 router.post('/login', login);
-router.get('/me', verifyToken, getMe);
-router.put('/profile', verifyToken, updateProfile);
-router.put('/change-password', verifyToken, changePassword);
+router.get('/me', requireAuth, getMe);
+router.put('/profile', requireAuth, updateProfile);
+router.put('/change-password', requireAuth, changePassword);
 
 module.exports = router;

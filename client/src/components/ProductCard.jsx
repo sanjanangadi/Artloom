@@ -1,6 +1,6 @@
 // components/ProductCard.jsx
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, MapPin, Star } from 'lucide-react';
+import { Heart, ShoppingCart, MapPin, Star, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -37,9 +37,9 @@ export default function ProductCard({ product }) {
   const artisan = product.artisanId;
 
   return (
-    <Link to={`/products/${product._id}`} className="card group block">
+    <Link to={`/products/${product._id}`} className="card group block hover:-translate-y-1.5">
       {/* Product Image */}
-      <div className="relative overflow-hidden h-56 bg-beige/30">
+      <div className="relative overflow-hidden h-56 bg-slate-900/60">
         <img
           src={image}
           alt={product.name}
@@ -48,19 +48,24 @@ export default function ProductCard({ product }) {
             e.target.src = '/images/craft-placeholder.svg';
           }}
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060919]/80 via-transparent to-black/20 pointer-events-none" />
 
         {/* Top-left badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {product.featured && (
-            <span className="badge bg-gold text-white shadow-sm">Featured</span>
+            <span className="badge bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md">
+              Featured
+            </span>
           )}
           {product.isDemo && (
-            <span className="badge bg-forest/85 text-white text-[10px]">Demo Craft</span>
+            <span className="badge bg-slate-950/70 border border-white/15 text-slate-200 text-[10px]">
+              Demo Craft
+            </span>
           )}
         </div>
 
         {/* Category badge */}
-        <span className="absolute top-3 right-3 badge bg-white/95 text-forest text-[11px] shadow-sm max-w-[140px] truncate">
+        <span className="absolute top-3 right-3 badge bg-slate-950/70 border border-white/15 text-slate-100 text-[11px] max-w-[140px] truncate">
           {product.category}
         </span>
 
@@ -69,10 +74,10 @@ export default function ProductCard({ product }) {
           <button
             onClick={handleToggleWishlist}
             title={liked ? 'Remove from Wishlist' : 'Save to Wishlist'}
-            className={`p-2.5 rounded-full shadow-lg transition-all duration-200 ${
+            className={`p-2.5 rounded-full shadow-lg backdrop-blur-md border transition-all duration-200 ${
               liked
-                ? 'bg-red-500 text-white'
-                : 'bg-white/95 text-forest hover:bg-red-50 hover:text-red-500'
+                ? 'bg-rose-500 border-rose-400 text-white'
+                : 'bg-slate-950/70 border-white/20 text-slate-100 hover:bg-rose-500/80 hover:border-rose-400'
             }`}
           >
             <Heart size={16} className={liked ? 'fill-white' : ''} />
@@ -81,7 +86,7 @@ export default function ProductCard({ product }) {
           {(!user || user.role === 'customer') && product.stock > 0 && (
             <button
               onClick={handleAddToCart}
-              className="bg-terracotta text-white p-2.5 rounded-full shadow-lg hover:bg-terracotta-dark transition-colors"
+              className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-2.5 rounded-full shadow-lg hover:brightness-110 transition-all"
               title="Add to Cart"
             >
               <ShoppingCart size={16} />
@@ -92,38 +97,47 @@ export default function ProductCard({ product }) {
 
       {/* Product Info */}
       <div className="p-4">
-        <h3 className="font-display font-semibold text-forest text-base leading-tight mb-1 line-clamp-2 group-hover:text-terracotta transition-colors">
+        <h3 className="font-display font-semibold text-white text-base leading-tight mb-1.5 line-clamp-2 group-hover:text-amber-300 transition-colors">
           {product.name}
         </h3>
 
         {artisan && (
-          <p className="text-sm text-gray-500 mb-1">
-            by <span className="font-medium text-forest/80">{artisan.name}</span>
+          <p className="text-sm text-slate-400 mb-1.5 flex items-center gap-1.5">
+            <span className="truncate">
+              by <span className="font-medium text-slate-200">{artisan.name}</span>
+            </span>
+            {artisan.role === 'artisan_verified' && (
+              <ShieldCheck
+                size={14}
+                className="text-emerald-400 flex-shrink-0"
+                title="Verified Local Artisan"
+              />
+            )}
           </p>
         )}
 
-        <div className="flex items-center justify-between text-xs text-gray-400 mb-3">
+        <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
           <span className="flex items-center gap-1 truncate">
-            <MapPin size={12} className="text-terracotta flex-shrink-0" />
+            <MapPin size={12} className="text-orange-400 flex-shrink-0" />
             <span className="truncate">{product.location || artisan?.location}</span>
           </span>
           {product.averageRating > 0 && (
-            <span className="flex items-center gap-1 text-gold-dark font-semibold flex-shrink-0 ml-2">
-              <Star size={12} className="fill-gold text-gold" />
+            <span className="flex items-center gap-1 text-amber-300 font-semibold flex-shrink-0 ml-2">
+              <Star size={12} className="fill-amber-400 text-amber-400" />
               {product.averageRating.toFixed(1)}
             </span>
           )}
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-bold text-terracotta">
+        <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.08]">
+          <span className="text-lg font-bold accent-gradient-text">
             ₹{Number(product.price).toLocaleString('en-IN')}
           </span>
           {product.stock <= 5 && product.stock > 0 && (
-            <span className="text-xs text-orange-600 font-medium">Only {product.stock} left</span>
+            <span className="text-xs text-amber-300 font-medium">Only {product.stock} left</span>
           )}
           {product.stock === 0 && (
-            <span className="text-xs text-red-500 font-medium">Out of stock</span>
+            <span className="text-xs text-rose-400 font-medium">Out of stock</span>
           )}
         </div>
       </div>

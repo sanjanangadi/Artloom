@@ -140,8 +140,8 @@ test('Customer registration, login, cart, wishlist, review, and demo order flow'
   assert.equal(cartAfter.data.items.length, 0);
 });
 
-test('Artisan & Admin workflows: approval, product CRUD, category CRUD, contact form', async () => {
-  // Register pending artisan
+test('Artisan & Admin workflows: onboarding verification, product CRUD, category CRUD, contact form', async () => {
+  // Register pending artisan (starts as artisan_unverified)
   const artReg = await apiFetch('/auth/register', {
     method: 'POST',
     body: JSON.stringify({
@@ -149,16 +149,17 @@ test('Artisan & Admin workflows: approval, product CRUD, category CRUD, contact 
       email: 'meena@example.com',
       phone: '9876500002',
       password: 'Password123',
-      role: 'artisan',
+      role: 'artisan_unverified',
       location: 'Palghar, Maharashtra',
       craftType: 'Warli Art',
     }),
   });
   assert.equal(artReg.status, 201);
+  assert.equal(artReg.data.user.role, 'artisan_unverified');
   const artisanId = artReg.data.user.id;
   const pendingToken = artReg.data.token;
 
-  // Pending artisan cannot create product yet
+  // Unverified artisan receives 403 Forbidden on product creation
   const blockedProd = await apiFetch('/products', {
     method: 'POST',
     headers: { Authorization: `Bearer ${pendingToken}` },
@@ -171,7 +172,35 @@ test('Artisan & Admin workflows: approval, product CRUD, category CRUD, contact 
   });
   assert.equal(blockedProd.status, 403);
 
-  // Admin login and approve artisan
+  // Step B: Aadhaar Sandbox Verification with Verhoeff Checksum
+  const badAadhaar = await apiFetch('/send-aadhaar-otp', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${pendingToken}` },
+    body: JSON.stringify({ aadhaarNumber: '234567891230', consent: true }),
+  });
+  assert.equal(badAadhaar.status, 400);
+
+  const verifyAadhaar = await apiFetch('/verify-aadhaar-otp', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${pendingToken}` },
+    body: JSON.stringify({ aadhaarNumber: '234567891234', consent: true, otp: '123456' }),
+  });
+  assert.equal(verifyAadhaar.status, 200);
+  assert.equal(verifyAadhaar.data.isAadhaarVerified, true);
+  assert.equal(verifyAadhaar.data.aadhaarLast4, '1234');
+
+  // Step C: Craft Proof Submission
+  const craftProof = await apiFetch('/artisan/craft-proof', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${pendingToken}` },
+    body: JSON.stringify({
+      craftProofUrl: '/images/painting-madhubani.jpg',
+      craftProofType: 'Pehchan Card',
+    }),
+  });
+  assert.equal(craftProof.status, 200);
+
+  // Admin login, inspect pending-artisans, and verify artisan
   const adminLogin = await apiFetch('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email: 'admin@artloom.com', password: 'Admin@123' }),
@@ -179,11 +208,19 @@ test('Artisan & Admin workflows: approval, product CRUD, category CRUD, contact 
   assert.equal(adminLogin.status, 200);
   const adminToken = adminLogin.data.token;
 
-  const approve = await apiFetch(`/admin/artisans/${artisanId}/approve`, {
-    method: 'PUT',
+  const pendingList = await apiFetch('/admin/pending-artisans', {
     headers: { Authorization: `Bearer ${adminToken}` },
   });
+  assert.equal(pendingList.status, 200);
+  assert.ok(pendingList.data.artisans.some((a) => String(a._id) === String(artisanId)));
+
+  const approve = await apiFetch(`/admin/verify-artisan/${artisanId}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({ action: 'APPROVE' }),
+  });
   assert.equal(approve.status, 200);
+  assert.equal(approve.data.artisan.role, 'artisan_verified');
 
   // Seeded approved artisan creates, updates, and deletes product
   const artLogin = await apiFetch('/auth/login', {

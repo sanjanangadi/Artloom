@@ -72,7 +72,7 @@ const getAllProducts = async (req, res) => {
 
     const [products, total] = await Promise.all([
       Product.find(query)
-        .populate('artisanId', 'name location craftType profileImage')
+        .populate('artisanId', 'name location craftType profileImage role')
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum),
@@ -100,7 +100,7 @@ const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id).populate(
       'artisanId',
-      'name email phone location craftType bio profileImage artisanStatus'
+      'name email phone location craftType bio profileImage artisanStatus role'
     );
 
     if (!product || product.status !== 'active') {
@@ -165,7 +165,7 @@ const updateProduct = async (req, res) => {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
 
-    if (req.user.role === 'artisan' && product.artisanId.toString() !== req.user.id) {
+    if (['artisan_unverified', 'artisan_verified'].includes(req.user.role) && product.artisanId.toString() !== req.user.id) {
       return res.status(403).json({ success: false, message: 'You can only update your own products.' });
     }
 
@@ -213,7 +213,7 @@ const deleteProduct = async (req, res) => {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
 
-    if (req.user.role === 'artisan' && product.artisanId.toString() !== req.user.id) {
+    if (['artisan_unverified', 'artisan_verified'].includes(req.user.role) && product.artisanId.toString() !== req.user.id) {
       return res.status(403).json({ success: false, message: 'You can only delete your own products.' });
     }
 

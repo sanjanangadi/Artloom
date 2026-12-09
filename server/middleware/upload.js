@@ -1,13 +1,11 @@
 // middleware/upload.js
-// Multer memory storage for image uploads (sent to Cloudinary)
+// Multer memory storage for craft photo & proof document uploads (Cloudinary or local fallback)
 
 const multer = require('multer');
 
-// Store files in memory, not on disk
 const storage = multer.memoryStorage();
 
-// Allow only image files
-const fileFilter = (req, file, cb) => {
+const imageFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
@@ -15,13 +13,28 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({
+const documentFilter = (req, file, cb) => {
+  if (file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf') {
+    cb(null, true);
+  } else {
+    cb(new Error('Only image (JPG/PNG/WEBP) or PDF files are allowed for craft proof.'), false);
+  }
+};
+
+const uploadImages = multer({
   storage,
-  fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: imageFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+const uploadDocs = multer({
+  storage,
+  fileFilter: documentFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 module.exports = {
-  uploadSingle: (fieldName) => upload.single(fieldName),
-  uploadMultiple: (fieldName, maxCount = 5) => upload.array(fieldName, maxCount),
+  uploadSingle: (fieldName) => uploadImages.single(fieldName),
+  uploadMultiple: (fieldName, maxCount = 5) => uploadImages.array(fieldName, maxCount),
+  uploadDocument: (fieldName) => uploadDocs.single(fieldName),
 };

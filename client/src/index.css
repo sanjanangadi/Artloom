@@ -6,58 +6,123 @@
   html {
     font-family: 'Lato', sans-serif;
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-ivory text-forest;
+    min-height: 100vh;
+    background-color: #060919;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(249, 115, 22, 0.14), transparent 36%),
+      radial-gradient(circle at 86% 12%, rgba(99, 102, 241, 0.18), transparent 38%),
+      radial-gradient(circle at 75% 82%, rgba(244, 63, 94, 0.12), transparent 40%),
+      linear-gradient(160deg, #050816 0%, #0b122e 52%, #070b1e 100%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4 {
     font-family: 'Playfair Display', serif;
+    letter-spacing: -0.01em;
+  }
+
+  select option {
+    background-color: #0f172a;
+    color: #f8fafc;
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply bg-terracotta text-white px-6 py-3 rounded-full font-semibold hover:bg-terracotta-dark transition-all duration-200 shadow-md hover:shadow-lg;
+  .glass {
+    @apply bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)];
   }
 
-  .btn-secondary {
-    @apply border-2 border-terracotta text-terracotta px-6 py-3 rounded-full font-semibold hover:bg-terracotta hover:text-white transition-all duration-200;
-  }
-
-  .btn-forest {
-    @apply bg-forest text-white px-6 py-3 rounded-full font-semibold hover:bg-forest-dark transition-all duration-200 shadow-md;
+  .glass-strong {
+    @apply bg-[#0a1026]/90 backdrop-blur-2xl border border-white/[0.15] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.55)];
   }
 
   .card {
-    @apply bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden;
+    @apply bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] hover:bg-white/[0.09] hover:border-white/[0.22] hover:shadow-[0_16px_42px_rgba(0,0,0,0.45)] transition-all duration-300 overflow-hidden;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white px-6 py-3 rounded-full font-semibold shadow-[0_8px_24px_rgba(249,115,22,0.35)] hover:shadow-[0_12px_30px_rgba(249,115,22,0.5)] hover:brightness-110 active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-white/[0.06] backdrop-blur-md border border-white/20 text-slate-100 px-6 py-3 rounded-full font-semibold hover:bg-white/[0.13] hover:border-orange-400/60 hover:text-white active:scale-[0.98] transition-all duration-200;
+  }
+
+  .btn-forest {
+    @apply bg-emerald-500/20 backdrop-blur-md border border-emerald-400/35 text-emerald-200 px-6 py-3 rounded-full font-semibold hover:bg-emerald-500/30 transition-all duration-200;
   }
 
   .input-field {
-    @apply w-full px-4 py-3 border border-beige-dark rounded-xl focus:outline-none focus:ring-2 focus:ring-terracotta bg-white text-forest placeholder-gray-400;
+    @apply w-full px-4 py-3 bg-white/[0.06] backdrop-blur-md border border-white/[0.15] rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400/70 focus:border-orange-400/70 transition-all;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl font-display font-bold text-forest mb-2;
+    @apply text-3xl md:text-4xl font-display font-bold text-white mb-2;
   }
 
   .section-subtitle {
-    @apply text-gray-500 text-lg mb-10;
+    @apply text-slate-400 text-base md:text-lg mb-10;
   }
 
   .badge {
-    @apply text-xs font-semibold px-3 py-1 rounded-full;
+    @apply text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-md;
+  }
+
+  .accent-gradient-text {
+    @apply bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent;
   }
 }
 
 /* Custom scrollbar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #FDFAF5; }
-::-webkit-scrollbar-thumb { background: #C85A32; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #A04520; }
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #060919;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f59e0b, #f43f5e);
+  border-radius: 9999px;
+}
 
-/* Craft pattern background for hero */
+/* Ambient grid & subtle float animations */
 .hero-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C85A32' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.55s ease-out both;
+}
+
+@keyframes floatOrb {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-14px) scale(1.04);
+  }
+}
+
+.animate-float-orb {
+  animation: floatOrb 8s ease-in-out infinite;
 }

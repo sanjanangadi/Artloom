@@ -1,4 +1,4 @@
-// App.jsx - Main application component with routing
+// App.jsx - Main application component with routing & glassmorphism shell
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -19,6 +19,7 @@ import ContactPage from './pages/ContactPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ArtisanDashboard from './pages/ArtisanDashboard';
+import ArtisanOnboardingPage from './pages/ArtisanOnboardingPage';
 import CustomerDashboard from './pages/CustomerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import CheckoutPage from './pages/CheckoutPage';
@@ -31,10 +32,20 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <div className="min-h-screen flex flex-col">
+              <div className="min-h-screen flex flex-col relative overflow-x-hidden text-slate-100">
+                {/* Ambient floating glow orbs */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none fixed -top-32 -left-32 w-96 h-96 rounded-full bg-orange-500/10 blur-3xl animate-float-orb"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none fixed top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-indigo-500/15 blur-3xl animate-float-orb"
+                />
+
                 <Navbar />
                 <CartSidebar />
-                <main className="flex-1">
+                <main className="flex-1 relative z-10">
                   <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/explore" element={<MarketplacePage />} />
@@ -54,9 +65,17 @@ export default function App() {
                       }
                     />
                     <Route
+                      path="/onboarding/artisan"
+                      element={
+                        <ProtectedRoute roles={['artisan_unverified', 'artisan_verified']}>
+                          <ArtisanOnboardingPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
                       path="/dashboard/artisan"
                       element={
-                        <ProtectedRoute role="artisan">
+                        <ProtectedRoute roles={['artisan_unverified', 'artisan_verified']}>
                           <ArtisanDashboard />
                         </ProtectedRoute>
                       }
@@ -86,8 +105,14 @@ export default function App() {
                 position="top-right"
                 toastOptions={{
                   duration: 3000,
-                  style: { background: '#1B4332', color: '#fff', borderRadius: '12px' },
-                  success: { iconTheme: { primary: '#C85A32', secondary: '#fff' } },
+                  style: {
+                    background: 'rgba(11, 18, 46, 0.92)',
+                    color: '#F8FAFC',
+                    border: '1px solid rgba(255, 255, 255, 0.16)',
+                    backdropFilter: 'blur(16px)',
+                    borderRadius: '14px',
+                  },
+                  success: { iconTheme: { primary: '#F97316', secondary: '#FFFFFF' } },
                 }}
               />
             </WishlistProvider>

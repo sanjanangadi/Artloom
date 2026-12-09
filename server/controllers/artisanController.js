@@ -1,14 +1,15 @@
 // controllers/artisanController.js
-// Public artisan listings and profile management
+// Public verified artisan listings and profile management
 
 const User = require('../models/User');
-const Artisan = require('../models/Artisan');
+const ArtisanProfile = require('../models/ArtisanProfile');
 const Product = require('../models/Product');
+const { formatUser } = require('./authController');
 
-// GET /api/artisans (public) - all approved artisans
+// GET /api/artisans (public) - all verified artisans
 const getAllArtisans = async (req, res) => {
   try {
-    const artisans = await User.find({ role: 'artisan', artisanStatus: 'approved' })
+    const artisans = await User.find({ role: 'artisan_verified', artisanStatus: 'approved' })
       .select('-passwordHash')
       .sort({ createdAt: -1 });
 
@@ -16,7 +17,7 @@ const getAllArtisans = async (req, res) => {
       artisans.map(async (artisan) => {
         const [productCount, profile] = await Promise.all([
           Product.countDocuments({ artisanId: artisan._id, status: 'active' }),
-          Artisan.findOne({ userId: artisan._id }).lean(),
+          ArtisanProfile.findOne({ userId: artisan._id }).lean(),
         ]);
         return {
           ...artisan.toObject(),
@@ -24,6 +25,9 @@ const getAllArtisans = async (req, res) => {
           experienceYears: profile?.experienceYears || 5,
           languages: profile?.languages || ['English'],
           region: profile?.region || artisan.location,
+          isVerifiedArtisan: true,
+          isAadhaarVerified: Boolean(profile?.isAadhaarVerified),
+          verificationStatus: profile?.verificationStatus || 'APPROVED',
         };
       })
     );
@@ -38,8 +42,11 @@ const getAllArtisans = async (req, res) => {
 // GET /api/artisans/:id (public)
 const getArtisanById = async (req, res) => {
   try {
-    const artisan = await User.findOne({ _id: req.params.id, role: 'artisan', artisanStatus: 'approved' })
-      .select('-passwordHash');
+    const artisan = await User.findOne({
+      _id: req.params.id,
+      role: 'artisan_verified',
+      artisanStatus: 'approved',
+    }).select('-passwordHash');
 
     if (!artisan) {
       return res.status(404).json({ success: false, message: 'Artisan not found.' });
@@ -47,7 +54,7 @@ const getArtisanById = async (req, res) => {
 
     const [products, profile] = await Promise.all([
       Product.find({ artisanId: artisan._id, status: 'active' }).sort({ createdAt: -1 }),
-      Artisan.findOne({ userId: artisan._id }).lean(),
+      ArtisanProfile.findOne({ userId: artisan._id }).lean(),
     ]);
 
     res.json({
@@ -57,6 +64,9 @@ const getArtisanById = async (req, res) => {
         experienceYears: profile?.experienceYears || 5,
         languages: profile?.languages || ['English'],
         region: profile?.region || artisan.location,
+        isVerifiedArtisan: true,
+        isAadhaarVerified: Boolean(profile?.isAadhaarVerified),
+        verificationStatus: profile?.verificationStatus || 'APPROVED',
       },
       products,
     });
@@ -66,14 +76,20 @@ const getArtisanById = async (req, res) => {
   }
 };
 
-// PUT /api/artisans/profile (artisan only)
+// PUT /api/artisans/profile (artisan_unverified or artisan_verified)
 const updateArtisanProfile = async (req, res) => {
   try {
     const { name, phone, location, craftType, bio, experienceYears, languages } = req.body;
+    const userUpdates = {};
+    if (name !== undefined) userUpdates.name = name.trim();
+    if (phone !== undefined) userUpdates.phone = phone.trim();
+    if (location !== undefined) userUpdates.location = location.trim();
+    if (craftType !== undefined) userUpdates.craftType = craftType.trim();
+    if (bio !== undefined) userUpdates.bio = bio.trim();
 
     const updated = await User.findByIdAndUpdate(
       req.user.id,
-      { name, phone, location, craftType, bio },
+      userUpdates,
       { new: true, runValidators: true }
     ).select('-passwordHash');
 
@@ -81,7 +97,7 @@ const updateArtisanProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Artisan not found.' });
     }
 
-    await Artisan.findOneAndUpdate(
+    const profile = await ArtisanProfile.findOneAndUpdate(
       { userId: updated._id },
       {
         craftSpecialisation: craftType || updated.craftType,
@@ -93,7 +109,11 @@ const updateArtisanProfile = async (req, res) => {
       { upsert: true, new: true }
     );
 
-    res.json({ success: true, message: 'Profile updated!', artisan: updated });
+    res.json({
+      success: true,
+      message: 'Profile updated!',
+      artisan: formatUser(updated, profile),
+    });
   } catch (err) {
     console.error('UpdateArtisanProfile error:', err);
     res.status(500).json({ success: false, message: 'Error updating profile.' });

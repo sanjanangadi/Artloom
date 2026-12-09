@@ -62,6 +62,7 @@ async function seedDatabase() {
     name: process.env.ADMIN_NAME || 'ARTLOOM Administrator',
     email: adminEmail,
     phone: '9999999999',
+    isPhoneVerified: true,
     passwordHash: adminHash,
     role: 'admin',
     artisanStatus: 'approved',
@@ -141,13 +142,15 @@ async function seedDatabase() {
   ];
 
   const createdArtisans = [];
-  for (const data of artisansSeed) {
+  for (let i = 0; i < artisansSeed.length; i += 1) {
+    const data = artisansSeed[i];
     const user = await User.create({
       name: data.name,
       email: data.email,
       phone: data.phone,
+      isPhoneVerified: true,
       passwordHash: artisanPassword,
-      role: 'artisan',
+      role: 'artisan_verified',
       artisanStatus: 'approved',
       location: data.location,
       craftType: data.craftType,
@@ -162,6 +165,12 @@ async function seedDatabase() {
       experienceYears: data.experienceYears,
       bio: data.bio,
       languages: data.languages,
+      aadhaarLast4: String(4321 + i),
+      aadhaarConsentTimestamp: new Date(),
+      isAadhaarVerified: true,
+      craftProofUrl: '/images/hero-craft.jpg',
+      craftProofType: 'Pehchan Card',
+      verificationStatus: 'APPROVED',
       status: 'approved',
       featured: true,
     });
@@ -169,12 +178,42 @@ async function seedDatabase() {
     createdArtisans.push({ user, profile });
   }
 
+  // Seed 1 pending unverified artisan for Admin Verification Queue demo
+  const pendingArtisanUser = await User.create({
+    name: 'Kaveri Solanki',
+    email: 'kaveri@artloom.com',
+    phone: '9876543219',
+    isPhoneVerified: true,
+    passwordHash: artisanPassword,
+    role: 'artisan_unverified',
+    artisanStatus: 'pending',
+    location: 'Bhuj, Gujarat',
+    craftType: 'Traditional Textiles',
+    bio: 'Kutch hand-block and bandhani textile artisan awaiting final admin verification. (Demo Artisan)',
+  });
+  await Artisan.create({
+    userId: pendingArtisanUser._id,
+    craftSpecialisation: 'Traditional Textiles',
+    region: 'Bhuj, Gujarat',
+    state: 'Gujarat',
+    experienceYears: 9,
+    bio: pendingArtisanUser.bio,
+    aadhaarLast4: '8742',
+    aadhaarConsentTimestamp: new Date(),
+    isAadhaarVerified: true,
+    craftProofUrl: '/images/textile-bagru.jpg',
+    craftProofType: 'Pehchan Card',
+    verificationStatus: 'PENDING',
+    status: 'pending',
+  });
+
   // ── 4. Seed Demo Customers ─────────────────────────────────────────────────
   const customerHash = await bcrypt.hash('Customer@123', 12);
   const customer = await User.create({
     name: 'Priya Sharma',
     email: 'customer@artloom.com',
     phone: '9876543299',
+    isPhoneVerified: true,
     passwordHash: customerHash,
     role: 'customer',
     location: 'Bengaluru, Karnataka',

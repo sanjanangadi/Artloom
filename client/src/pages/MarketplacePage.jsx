@@ -82,21 +82,26 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="section-title">Explore Crafts</h1>
-      <p className="section-subtitle">Discover authentic handmade products from Indian artisans</p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-up">
+      <div className="mb-8">
+        <span className="badge bg-white/[0.08] border border-orange-400/35 text-amber-300 mb-3 inline-block">
+          Curated Marketplace
+        </span>
+        <h1 className="section-title">Explore Crafts</h1>
+        <p className="text-slate-400 text-lg">Discover authentic handmade products from Indian artisans</p>
+      </div>
 
-      {/* Filters */}
-      <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-4 mb-8">
+      {/* Glass Filters */}
+      <form onSubmit={handleSearchSubmit} className="glass p-4 flex flex-col md:flex-row gap-3 mb-8">
         <div className="relative flex-1 flex">
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search by craft, category, or region..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="input-field pl-11 rounded-r-none"
+              className="input-field pl-11 rounded-r-none border-r-0"
             />
           </div>
           <button type="submit" className="btn-primary rounded-l-none px-5">
@@ -133,7 +138,7 @@ export default function MarketplacePage() {
       {(search || (category && category !== 'All')) && (
         <div className="flex flex-wrap gap-2 mb-6">
           {search && (
-            <span className="badge bg-terracotta/10 text-terracotta flex items-center gap-1 px-3 py-1">
+            <span className="badge bg-orange-500/20 border border-orange-400/40 text-amber-200 flex items-center gap-1.5 px-3 py-1">
               Search: &ldquo;{search}&rdquo;
               <button onClick={() => updateFilter('search', '')} aria-label="Clear search">
                 <X size={14} />
@@ -141,7 +146,7 @@ export default function MarketplacePage() {
             </span>
           )}
           {category && category !== 'All' && (
-            <span className="badge bg-forest/10 text-forest flex items-center gap-1 px-3 py-1">
+            <span className="badge bg-white/[0.08] border border-white/20 text-slate-100 flex items-center gap-1.5 px-3 py-1">
               {category}
               <button onClick={() => updateFilter('category', '')} aria-label="Clear category">
                 <X size={14} />
@@ -156,14 +161,14 @@ export default function MarketplacePage() {
         <LoadingSpinner />
       ) : (
         <>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-slate-400 mb-5">
             {pagination.total} product{pagination.total !== 1 ? 's' : ''} found
           </p>
           {products.length === 0 ? (
-            <div className="text-center py-20 text-gray-400">
+            <div className="glass text-center py-20 text-slate-400">
               <p className="text-5xl mb-4">🔍</p>
-              <p className="text-lg font-medium">No products found</p>
-              <p className="text-sm">Try adjusting your search or category filter.</p>
+              <p className="text-lg font-medium text-white">No products found</p>
+              <p className="text-sm mt-1">Try adjusting your search or category filter.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -179,11 +184,11 @@ export default function MarketplacePage() {
                 <button
                   key={p}
                   onClick={() => updateFilter('page', p)}
-                  className={`w-10 h-10 rounded-full font-semibold text-sm ${
+                  className={`w-10 h-10 rounded-full font-semibold text-sm transition-all ${
                     p === pagination.page
-                      ? 'bg-terracotta text-white'
-                      : 'bg-beige text-forest hover:bg-terracotta/20'
-                  } transition-colors`}
+                      ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow'
+                      : 'bg-white/[0.07] border border-white/15 text-slate-200 hover:bg-white/[0.15]'
+                  }`}
                 >
                   {p}
                 </button>

@@ -46,7 +46,7 @@ const createEnquiry = async (req, res) => {
 const getMyEnquiries = async (req, res) => {
   try {
     let query;
-    if (req.user.role === 'artisan') {
+    if (['artisan_unverified', 'artisan_verified'].includes(req.user.role)) {
       query = { artisanId: req.user.id };
     } else {
       query = { customerId: req.user.id };

@@ -6,6 +6,7 @@ const {
   deleteUser,
   getPendingArtisans,
   getAllArtisans,
+  verifyArtisan,
   approveArtisan,
   rejectArtisan,
   getAllProducts,
@@ -15,16 +16,18 @@ const {
   deleteEnquiry,
   updateOrderStatus,
 } = require('../controllers/adminController');
-const { verifyToken, requireRole } = require('../middleware/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 // All admin routes require authentication + admin role
-router.use(verifyToken, requireRole('admin'));
+router.use(requireAuth, requireRole('admin'));
 
 router.get('/dashboard', getDashboard);
 router.get('/users', getAllUsers);
 router.delete('/users/:id', deleteUser);
+router.get('/pending-artisans', getPendingArtisans);
 router.get('/artisans', getAllArtisans);
 router.get('/artisans/pending', getPendingArtisans);
+router.patch('/verify-artisan/:id', verifyArtisan);
 router.put('/artisans/:id/approve', approveArtisan);
 router.put('/artisans/:id/reject', rejectArtisan);
 router.get('/products', getAllProducts);

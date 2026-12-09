@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const USER_ROLES = ['customer', 'artisan_unverified', 'artisan_verified', 'admin'];
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -7,61 +9,69 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Full name is required'],
       trim: true,
       minlength: 2,
-      maxlength: 100
+      maxlength: 100,
+      default: 'ARTLOOM Member',
     },
     email: {
       type: String,
-      required: [true, 'Email is required'],
       unique: true,
+      sparse: true,
       lowercase: true,
-      trim: true
+      trim: true,
     },
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
-      trim: true
+      unique: true,
+      trim: true,
+    },
+    isPhoneVerified: {
+      type: Boolean,
+      default: false,
     },
     passwordHash: {
       type: String,
-      required: true,
-      select: false
+      select: false,
     },
     role: {
       type: String,
-      enum: ['customer', 'artisan', 'admin'],
-      default: 'customer'
+      enum: USER_ROLES,
+      default: 'customer',
     },
     artisanStatus: {
       type: String,
       enum: ['pending', 'approved', 'rejected'],
       default: function () {
-        return this.role === 'artisan' ? 'pending' : 'approved';
-      }
+        if (this.role === 'artisan_unverified') return 'pending';
+        return 'approved';
+      },
     },
     location: {
       type: String,
       trim: true,
-      default: 'India'
+      default: 'India',
     },
     craftType: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     bio: {
       type: String,
       trim: true,
       maxlength: 1200,
-      default: ''
+      default: '',
     },
     profileImage: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
   {
-    timestamps: { createdAt: true, updatedAt: true }
+    timestamps: { createdAt: true, updatedAt: true },
   }
 );
+
+userSchema.statics.ROLES = USER_ROLES;
 
 module.exports = mongoose.model('User', userSchema);
